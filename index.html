@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!--... <!DOCTYPE html>
 <html>
 <head>
     <title>个人学习助手</title>
@@ -731,5 +731,506 @@ button:active {
        
         <a href="https://beian.miit.gov.cn/" target="_blank">豫ICP备18023033号-1</a>
 
+</body>
+</html>-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>全网视频中心</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+        background-color: #f5f5f5;
+        color: #333;
+        padding-bottom: 76px;
+    }
+
+    /* 顶部标题栏 */
+    .header-bar {
+        background: #fff;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .url-box {
+        flex: 1;
+        background: #f2f2f2;
+        border-radius: 20px;
+        padding: 8px 15px;
+        font-size: 14px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .url-box::before {
+        content: '🌐';
+        margin-right: 8px;
+        font-size: 16px;
+    }
+
+    .container { padding: 0; }
+
+    .section-title {
+        background: #1a8a8a;
+        color: #fff;
+        padding: 12px 15px;
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .section-title .badge {
+        font-size: 10px;
+        font-weight: normal;
+        background: rgba(255,255,255,.2);
+        padding: 3px 8px;
+        border-radius: 10px;
+        letter-spacing: 0;
+    }
+
+    /* 输入区域 */
+    .input-area {
+        background: #e0f2f1;
+        padding: 15px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .input-label {
+        font-size: 12px;
+        color: #00796b;
+        min-width: 56px;
+        line-height: 1.4;
+    }
+
+    .video-input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid #b2dfdb;
+        border-radius: 4px;
+        font-size: 12px;
+        color: #666;
+        background: #fff;
+        outline: none;
+    }
+
+    .video-input:focus {
+        border-color: #4db6ac;
+        box-shadow: 0 0 0 2px rgba(77, 182, 172, .2);
+    }
+
+    .btn-play {
+        background: #4caf50;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .btn-play:active { background: #388e3c; }
+
+    /* 接口说明条 */
+    .api-note {
+        background: #e0f2f1;
+        padding: 0 15px 10px;
+        font-size: 11px;
+        color: #00796b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .api-note .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4caf50;
+        display: inline-block;
+    }
+
+    /* 播放器区域 */
+    .player-wrapper {
+        width: 100%;
+        background: #000;
+        position: relative;
+        padding-top: 56.25%; /* 16:9 */
+    }
+
+    .player-placeholder {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .play-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,.8);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: transform .2s;
+    }
+
+    .play-icon:active { transform: scale(.92); }
+
+    .play-icon::after {
+        content: '';
+        border-style: solid;
+        border-width: 12px 0 12px 20px;
+        border-color: transparent transparent transparent #333;
+        margin-left: 5px;
+    }
+
+    .player-hint {
+        font-size: 12px;
+        color: rgba(255,255,255,.65);
+        text-align: center;
+        padding: 0 20px;
+    }
+
+    #video,
+    #parseFrame {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: none;
+        background: #000;
+        border: 0;
+    }
+
+    /* 提示信息 */
+    .tips-area {
+        background: #4db6ac;
+        padding: 15px;
+        text-align: center;
+        color: #fff;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .tips-area p { margin-bottom: 5px; }
+
+    /* 平台图标网格 */
+    .logo-grid {
+        background: #4db6ac;
+        padding: 0 15px 20px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .logo-item {
+        background: #fff;
+        border-radius: 6px;
+        height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        cursor: pointer;
+        transition: transform .2s;
+        user-select: none;
+    }
+
+    .logo-item:active { transform: scale(.95); }
+
+    .logo-text {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    /* 品牌色 */
+    .c-iqiyi   { color: #00be06; }
+    .c-tencent { color: #ff6f00; }
+    .c-youku   { color: #1e88e5; }
+    .c-mgtv    { color: #ff5722; }
+    .c-sohu    { color: #e53935; }
+    .c-bilibili{ color: #fb7299; }
+
+    /* 版权 */
+    .copyright {
+        text-align: center;
+        font-size: 10px;
+        color: #b2dfdb;
+        padding: 15px;
+        background: #4db6ac;
+    }
+
+    /* 底部导航 */
+    .bottom-nav {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        display: flex;
+        background: #fff;
+        border-top: 1px solid #eee;
+        z-index: 200;
+        padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    .nav-item {
+        flex: 1;
+        padding: 8px 0 9px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-size: 11px;
+        color: #999;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-family: inherit;
+    }
+
+    .nav-item .nav-icon {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .nav-item.active {
+        color: #1a8a8a;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<div class="header-bar">
+    <div class="url-box">影视中心</div>
+</div>
+
+<div class="container">
+
+    <!-- 标题 -->
+    <div class="section-title">
+        <span>影视中心</span>
+        <span class="badge">已接入解析</span>
+    </div>
+
+    <!-- 输入区 -->
+    <div class="input-area">
+        <div class="input-label">视频地址</div>
+        <input class="video-input" id="videoInput" type="text"
+               placeholder="粘贴视频网页链接或 .mp4 / .m3u8 直链" autocomplete="off">
+        <button class="btn-play" id="playBtn">播放</button>
+    </div>
+
+    <!-- 接口说明 -->
+    <div class="api-note">
+        <span class="dot"></span>
+        当前解析接口：https://bd.jx.cn/?url=
+        <span style="color:#80cbc4;">（网页链接自动走解析，直链直接播放）</span>
+    </div>
+
+    <!-- 播放器 -->
+    <div class="player-wrapper">
+        <div class="player-placeholder" id="placeholder">
+            <div class="play-icon" id="playIcon"></div>
+            <div class="player-hint">粘贴视频链接后点击播放<br>网页链接自动调用解析接口</div>
+        </div>
+        <video id="video" controls playsinline></video>
+        <iframe id="parseFrame" allowfullscreen frameborder="0"
+                referrerpolicy="no-referrer"
+                allow="autoplay; fullscreen; encrypted-media"></iframe>
+    </div>
+
+    <!-- 提示 -->
+    <div class="tips-area">
+        <p>支持视频网页链接（自动调用解析）与视频直链（.mp4 / .m3u8）</p>
+        <p>解析接口由第三方提供，内容版权归原平台所有，仅供学习交流</p>
+    </div>
+
+  
+
+    <div class="copyright">© 影视中心 · 仅供学习交流</div>
+</div>
+
+
+
+<script>
+(function () {
+    /* ========== 解析接口配置 ========== */
+    var PARSE_API = 'https://bd.jx.cn/?url=';
+
+    var input       = document.getElementById('videoInput');
+    var playBtn     = document.getElementById('playBtn');
+    var video       = document.getElementById('video');
+    var parseFrame  = document.getElementById('parseFrame');
+    var placeholder = document.getElementById('placeholder');
+    var playIcon    = document.getElementById('playIcon');
+    var logoGrid    = document.getElementById('logoGrid');
+
+    /* ---------- 轻提示 ---------- */
+    function toast(msg) {
+        var el = document.createElement('div');
+        el.textContent = msg;
+        el.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);' +
+            'background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:9px 16px;' +
+            'border-radius:18px;z-index:999;max-width:84%;text-align:center;line-height:1.45;';
+        document.body.appendChild(el);
+        setTimeout(function () {
+            el.style.transition = 'opacity .3s';
+            el.style.opacity = '0';
+            setTimeout(function () { el.remove(); }, 320);
+        }, 1900);
+    }
+
+    /* ---------- 状态清理 ---------- */
+    function stopAll() {
+        try { video.pause(); } catch (e) {}
+        video.removeAttribute('src');
+        video.load();
+        video.style.display = 'none';
+
+        parseFrame.style.display = 'none';
+        parseFrame.removeAttribute('src');
+    }
+
+    function showPlaceholder() {
+        stopAll();
+        placeholder.style.display = 'flex';
+    }
+
+    /* ---------- 直链播放 ---------- */
+    function playDirect(url) {
+        stopAll();
+        placeholder.style.display = 'none';
+
+        video.style.display = 'block';
+        video.src = url;
+
+        video.onerror = function () {
+            toast('直链无法播放，请检查链接是否有效');
+            showPlaceholder();
+        };
+
+        var p = video.play();
+        if (p && p.catch) {
+            p.catch(function () {
+                /* 自动播放被拦截时，用户可手动点播放器播放键 */
+            });
+        }
+    }
+
+    /* ---------- 解析播放 ---------- */
+    function playByParse(url) {
+        stopAll();
+        placeholder.style.display = 'none';
+
+        parseFrame.style.display = 'block';
+        parseFrame.src = PARSE_API + encodeURIComponent(url);
+    }
+
+    /* ---------- 主播放逻辑 ---------- */
+    function play() {
+        var url = input.value.trim();
+
+        if (!url) {
+            toast('请先粘贴视频链接');
+            input.focus();
+            return;
+        }
+
+        // 自动补全协议
+        if (/^\/\//.test(url)) url = 'https:' + url;
+        if (!/^https?:\/\//i.test(url)) {
+            toast('地址需以 http:// 或 https:// 开头');
+            input.focus();
+            return;
+        }
+
+        input.value = url;
+
+        // 判断是否视频直链
+        var isDirect = /\.(mp4|m3u8|flv|webm|ogg|mov)(\?|#|$)/i.test(url);
+
+        if (isDirect) {
+            playDirect(url);
+        } else {
+            playByParse(url);
+        }
+    }
+
+    /* ---------- 事件绑定 ---------- */
+    playBtn.addEventListener('click', play);
+
+    playIcon.addEventListener('click', function () {
+        if (input.value.trim()) {
+            play();
+        } else {
+            toast('请先粘贴视频链接');
+            input.focus();
+        }
+    });
+
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            play();
+        }
+    });
+
+    /* ---------- 平台入口：引导复制链接 ---------- */
+    logoGrid.addEventListener('click', function (e) {
+        var item = e.target.closest('.logo-item');
+        if (!item) return;
+        toast('请复制「' + item.dataset.name + '」视频页链接，粘贴到上方输入框');
+        input.focus();
+    });
+
+    /* ---------- 底部导航切换 ---------- */
+    document.querySelectorAll('.nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.nav-item').forEach(function (b) {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+        });
+    });
+
+    /* ---------- 页面隐藏时暂停直链播放 ---------- */
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden && video.style.display === 'block') {
+            try { video.pause(); } catch (e) {}
+        }
+    });
+})();
+</script>
 </body>
 </html>
